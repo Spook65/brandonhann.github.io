@@ -1,0 +1,1 @@
+try{document.documentElement.dataset.theme=localStorage.getItem('reef-theme-v1513')==='day'?'day':'night'}catch(e){document.documentElement.dataset.theme='night'}
