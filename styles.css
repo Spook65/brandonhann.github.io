@@ -973,10 +973,15 @@ html, body, .route-page, .interior-page, .portfolio-page {background:var(--reef-
 /* Daylight changes the surrounding water, not the physical badge's ink. */
 :root[data-theme=day] .portfolio-page{background:#dfebe8;color:var(--reef-ink)}
 :root[data-theme=day] .portfolio-atmosphere{background:radial-gradient(ellipse 48% 32% at 28% 0%,rgba(95,161,168,.23),transparent 82%),linear-gradient(180deg,#dcebea,#dce8e6)}
-:root[data-theme=day] .portfolio-atmosphere::before{opacity:.14;filter:saturate(.7) contrast(1.12)}
+/* Reveal the surface and seabed while keeping the reading area lightly veiled. */
+:root[data-theme=day] .portfolio-atmosphere::before{
+  opacity:.52;filter:saturate(.88) contrast(1.06);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.44),rgba(0,0,0,.28) 25%,rgba(0,0,0,.19) 55%,rgba(0,0,0,.65) 84%,black);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.44),rgba(0,0,0,.28) 25%,rgba(0,0,0,.19) 55%,rgba(0,0,0,.65) 84%,black);
+}
 :root[data-theme=day] .portfolio-atmosphere::after{opacity:.10}
 :root[data-theme=day] .portfolio-page .portfolio-cover-copy h1{color:#203842}
-:root[data-theme=day] .portfolio-page .portfolio-cover-sub{color:#49616a}
+:root[data-theme=day] .portfolio-page .portfolio-cover-sub{color:var(--reef-muted)}
 :root[data-theme=day] .portfolio-page .index-name{color:#203942}
 :root[data-theme=day] .surface-shaft{opacity:.13}
 /* At tablet and mobile, keep the badge before the copy. Preserve room for dragging. */
@@ -1125,8 +1130,10 @@ html[data-badge-mode="classic"] .badge-stage .ribbon-weave{display:none}
 :root[data-theme=night] .portfolio-atmosphere .scenery-right{filter:brightness(.83) saturate(.82);opacity:.88}
 :root[data-theme=night] .portfolio-atmosphere .scenery-top{opacity:.92;filter:brightness(.94) saturate(.74)}
 :root[data-theme=day] .portfolio-atmosphere .scenery-left,
-:root[data-theme=day] .portfolio-atmosphere .scenery-right{opacity:.18;filter:saturate(.4)}
-:root[data-theme=day] .portfolio-atmosphere .scenery-top{opacity:.16}
+:root[data-theme=day] .portfolio-atmosphere .scenery-right{opacity:.48;filter:saturate(.78)}
+:root[data-theme=day] .portfolio-atmosphere .scenery-top{
+  opacity:.35;mask-image:radial-gradient(ellipse at 50% 25%,black 24%,transparent 82%);
+}
 /* Navigation and type share the same subtle rules on every route. */
 .nav-links a{transition:color .16s ease}
 .nav-links a:hover,.nav-github:hover{color:var(--reef-ink)}
@@ -1143,7 +1150,7 @@ html[data-badge-mode="classic"] .badge-stage .ribbon-weave{display:none}
   linear-gradient(115deg,rgba(250,255,245,.13),transparent 30%,rgba(0,0,0,.11) 93%)}
 .badge-stage .pass-photo{filter:saturate(.94);background-position:center 48%;}
 .badge-stage .pass-shark-emblem{opacity:.72;bottom:23px;color:#7fc1c3}
-.badge-stage .pass-die-stamp{position:absolute;left:13px;bottom:10px;display:block;
+.badge-stage .pass-die-stamp{display:block;align-self:flex-start;flex-shrink:0;
  font:6px/1.1 'Courier New',monospace;letter-spacing:.13em;color:rgba(168,209,209,.62);
  border-top:1px solid rgba(141,195,197,.25);padding-top:5px;width:60px}
 .badge-stage .pass-fields{position:relative}
@@ -1154,6 +1161,9 @@ html[data-badge-mode="classic"] .badge-stage .ribbon-weave{display:none}
 .badge-stage .lanyard-brand{fill:#cad6d8;opacity:.62}
 .badge-stage .metal-clip{filter:drop-shadow(2px 3px 3px rgba(0,0,0,.5));}
 .badge-stage .clip-ring{border-width:3.5px;box-shadow:inset -1px 2px 3px #021017,0 0 0 1px #101d23,1px 3px 5px rgba(0,0,0,.5)}
+/* Zero-size anchors sit on the upper rim and transform with the metal ring. */
+.badge-stage .clip-attachment{position:absolute;width:0;height:0;top:-1px;left:25%}
+.badge-stage .clip-attachment + .clip-attachment{left:75%}
 .badge-stage .clip-swivel{background:linear-gradient(90deg,#2e3f47 0%,#92a9ab 22%,#e2e5dc 37%,#566c72 53%,#bac9c5 73%,#3a4e58 100%)}
 .badge-stage .clip-snap{background:linear-gradient(105deg,#2f434b 0%,#a0b9bc 22%,#d5deda 39%,#5e7981 56%,#c2cdcc 74%,#31464f 100%)}
 .badge-stage .pass-reflection{mix-blend-mode:screen;opacity:var(--specular-strength);background:
@@ -1190,7 +1200,7 @@ html[data-badge-mode="classic"] .badge-stage .ribbon-weave{display:none}
   .portfolio-cover--centered .portfolio-cover-copy h1{font-size:clamp(29px,7.7vw,34px)}
   .portfolio-page .index-toggle{margin-inline:-6px;width:calc(100% + 12px);padding-inline:6px}
   .portfolio-page .index-top{align-items:flex-start}
-  .badge-stage .pass-die-stamp{font-size:5px;left:10px;bottom:6px;width:49px}
+  .badge-stage .pass-die-stamp{font-size:5px;width:49px}
   .badge-stage .pass-shark-emblem{bottom:13px}
   .footer-wave{margin-top:24px;height:33px}
 }
@@ -1200,7 +1210,13 @@ html[data-badge-mode="classic"] .badge-stage .ribbon-weave{display:none}
  .portfolio-page .index-toggle{transition:none}
 }
 
-.badge-stage .dive-pass{transform:rotateZ(var(--material-roll,0deg)) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));}
+.badge-stage .dive-pass{border-radius:13px;transform:rotateZ(var(--material-roll,0deg)) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg))}
+.badge-stage .dive-pass:focus:not(:focus-visible),
+.badge-stage.dragging .dive-pass:focus{outline:none}
+.badge-stage:not(.dragging) .dive-pass:focus-visible{outline:2px solid #b3e8ec;outline-offset:4px}
+:root[data-theme=day] .badge-stage:not(.dragging) .dive-pass:focus-visible{
+  outline-color:#205d64;box-shadow:0 0 0 4px #e4f3ee;
+}
 html[data-badge-mode="classic"] .badge-stage .dive-pass{transform:none!important}
 @media(prefers-reduced-motion:reduce){.badge-stage .dive-pass{transform:none!important}}
 
@@ -1599,9 +1615,35 @@ html {scroll-padding-top:75px}
   --reef-sea:#205d64;
   --reef-violet:#594980;
 }
+:root[data-theme=day] .portfolio-page {
+  --reef-muted:#263f47;
+  --reef-dim:#223c43;
+  --reef-sea:#1e444c;
+  --portfolio-divider:#465e60;
+  --archive-feather:clamp(48px,calc((100vw - var(--page-width)) / 2),104px);
+}
+@media(max-width:740px){:root[data-theme=day] .portfolio-page {--archive-feather:22px}}
+/* Let coral show around the archive while softening the water behind its text. */
+:root[data-theme=day] .portfolio-page .index-container::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:-42px calc(-1 * var(--archive-feather)) 15px;
+  background:linear-gradient(180deg,transparent,rgba(220,235,232,.62) 85px,
+    rgba(220,235,232,.62) calc(100% - 58px),transparent);
+  mask-image:linear-gradient(90deg,transparent,black var(--archive-feather),
+    black calc(100% - var(--archive-feather)),transparent);
+}
+:root[data-theme=day] .portfolio-cover--centered :is(.eyebrow,.scroll-prompt) {color:#47366c}
+:root[data-theme=day] .portfolio-page .fin-hairline {color:#526d6c;opacity:.85}
+:root[data-theme=day] .portfolio-page .badge-hint {z-index:3;pointer-events:none}
+:root[data-theme=day] .portfolio-page .badge-hint::before {
+  content:"";position:absolute;z-index:-1;inset:-8px max(0px,calc(50% - 134px));
+  background:radial-gradient(ellipse,rgba(220,235,232,.76) 36%,transparent 80%);
+}
+:root[data-theme=day] .portfolio-page .index-top,
+:root[data-theme=day] .portfolio-page .index-item {border-color:var(--portfolio-divider)}
 :root[data-theme=day] .portfolio-page .index-detail {
   background:#e5efec;
-  border-color:#9db7b5;
+  border-color:#829d99;
 }
 :root[data-theme=day] .portfolio-page .index-description p {color:var(--reef-ink)}
 :root[data-theme=day] .portfolio-page .index-proof strong {color:var(--reef-ink)}
@@ -1610,13 +1652,14 @@ html {scroll-padding-top:75px}
 :root[data-theme=day] .portfolio-page .index-detail-foot,
 :root[data-theme=day] .portfolio-page .index-detail-foot span:first-child,
 :root[data-theme=day] .portfolio-page .index-detail-foot span:last-child {color:var(--reef-muted)}
-:root[data-theme=day] .portfolio-page .index-pill {color:var(--reef-muted);border-color:#849e9e;background:transparent}
-:root[data-theme=day] .portfolio-page .index-proof {border-color:#9db7b5}
+:root[data-theme=day] .portfolio-page .index-pill {color:#224249;border-color:#647f7e;background:#d5e4e0}
+:root[data-theme=day] .portfolio-page .index-proof {border-color:#829d99}
 :root[data-theme=day] .portfolio-page .index-plus {color:var(--reef-sea)}
 :root[data-theme=day] .portfolio-page .index-item.is-open .index-name {color:var(--reef-sea)}
 :root[data-theme=day] .portfolio-page .index-toggle:hover .index-name,
 :root[data-theme=day] .portfolio-page .index-toggle:focus-visible .index-name {color:var(--reef-sea)}
 :root[data-theme=day] .portfolio-page .filter-button.is-active {background:#245b62;color:#f3f8f5}
+:root[data-theme=day] .portfolio-page .filter-button:not(.is-active) {color:var(--reef-muted)}
 :root[data-theme=day] .portfolio-page .filter-button:not(.is-active):hover {background:#c5d4d0;color:var(--reef-ink);border-color:#849e9e}
 :root[data-theme=day] .portfolio-page .index-counter,
 :root[data-theme=day] .portfolio-page .section-label,

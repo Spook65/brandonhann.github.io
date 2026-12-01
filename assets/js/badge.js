@@ -8,9 +8,11 @@ const stage=document.getElementById('badge-stage');
 const mover=document.getElementById('badge-mover');
 const pass=document.getElementById('dive-pass');
 const svg=document.getElementById('lanyard-svg');
+const attachments=mover?.querySelectorAll('.clip-attachment');
 const left=document.getElementById('lanyard-left'),right=document.getElementById('lanyard-right');
 const stitchLeft=document.getElementById('lary-stitch-left'),stitchRight=document.getElementById('lary-stitch-right');
-if(!stage||!mover||!pass||!svg||!left||!right)return;
+const weaveLeft=document.getElementById('ribbon-weave-left'),weaveRight=document.getElementById('ribbon-weave-right');
+if(!stage||!mover||!pass||!svg||!left||!right||attachments.length!==2)return;
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 const state={center:0,restY:0,anchorY:-78,length:0,x:0,y:0,px:0,py:0,angle:0,frame:0,drag:false,id:null,startClientX:0,startClientY:0,startX:0,startY:0,lastX:0,lastY:0,lastTime:0,launchX:0,launchY:0,moved:false,suppressClick:false,quiet:0,lastFrame:0};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,24 +26,22 @@ function size(){
  state.anchorY=stage.clientWidth<370?-59:-84;
  state.length=state.restY-48-state.anchorY;
  if(!state.drag){state.x=state.px=state.center;state.y=state.py=state.restY;state.angle=0}
- svg.setAttribute('viewBox',`0 -${Math.abs(state.anchorY)} ${stage.clientWidth} ${stage.clientHeight+Math.abs(state.anchorY)}`);
- svg.setAttribute('preserveAspectRatio','none');
  render();
 }
-function strapPath(side){
- const ax=state.center+side*Math.min(82,stage.clientWidth*.20),ay=state.anchorY;
- const ex=state.x+side*5, ey=state.y-45;
- const dx=ex-ax,dy=ey-ay;
+function strapCurve(side,endpoint){
+ // The visual SVG uses CSS pixels. The simulation keeps its own fixed anchor.
+ const ax=state.center+side*Math.min(82,state.center*.40);
+ const ay=-12; // Tuck the upper ends behind the header.
+ const {x:ex,y:ey}=endpoint,dx=ex-ax,dy=ey-ay;
  const sag=clamp(Math.abs(dx)*.13,2,26);
- return `M${ax.toFixed(2)} ${ay.toFixed(2)} C${(ax+dx*.12).toFixed(2)} ${(ay+dy*.36+sag).toFixed(2)} ${(ex-dx*.15).toFixed(2)} ${(ey-dy*.33+sag).toFixed(2)} ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+ return [[ax,ay],[ax+dx*.12,ay+dy*.36+sag],[ex-dx*.15,ey-dy*.33+sag],[ex,ey]];
 }
-function ribbonOutline(side){
- // The ribbon curves through four control points and twists subtly as the clasp moves.
- const ax=state.center+side*Math.min(82,stage.clientWidth*.20),ay=state.anchorY;
- const ex=state.x+side*5,ey=state.y-45;
- const dx=ex-ax,dy=ey-ay;
- const sag=clamp(Math.abs(dx)*.13,2,26);
- const p0=[ax,ay],p1=[ax+dx*.12,ay+dy*.36+sag],p2=[ex-dx*.15,ey-dy*.33+sag],p3=[ex,ey];
+const pathPoint=point=>point.map(value=>value.toFixed(2)).join(' ');
+function strapPath([p0,p1,p2,p3]){
+ return `M${pathPoint(p0)} C${pathPoint(p1)} ${pathPoint(p2)} ${pathPoint(p3)}`;
+}
+function ribbonOutline([p0,p1,p2,p3],side){
+ // The ribbon twists along the curve and folds into the ring at its tip.
  const pos=(t)=>{const u=1-t;return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]]};
  const upper=[],lower=[];
  for(let i=0;i<=24;i++){
@@ -49,23 +49,16 @@ function ribbonOutline(side){
    const len=Math.max(.01,Math.hypot(b[0]-a[0],b[1]-a[1]));
    const nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;
    const twist=.64+.36*Math.cos(Math.PI*2*t+side*.65+clamp((state.x-state.center)/240,-.8,.8));
-   const width=(6.9+2*Math.sin(Math.PI*t))*Math.max(.43,twist);
+   const width=(6.9+2*Math.sin(Math.PI*t))*Math.max(.43,twist)*(1-.5*t**4);
    upper.push([p[0]+nx*width,p[1]+ny*width]);lower.push([p[0]-nx*width,p[1]-ny*width]);
  }
- return `M${upper.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' L')} L${lower.reverse().map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' L')} Z`;
+ return `M${upper.map(pathPoint).join(' L')} L${lower.reverse().map(pathPoint).join(' L')} Z`;
 }
 function render(){
  const dx=state.x-state.center,dy=state.y-state.restY;
  mover.style.setProperty('--x',dx.toFixed(2)+'px');
  mover.style.setProperty('--y',dy.toFixed(2)+'px');
  mover.style.setProperty('--rot',state.angle.toFixed(2)+'deg');
- const lp=strapPath(-1),rp=strapPath(1);
- left.setAttribute('d',classic?lp:ribbonOutline(-1));right.setAttribute('d',classic?rp:ribbonOutline(1));
- if(stitchLeft)stitchLeft.setAttribute('d',lp);
- if(stitchRight)stitchRight.setAttribute('d',rp);
- const weaveLeft=document.getElementById('ribbon-weave-left'),weaveRight=document.getElementById('ribbon-weave-right');
- if(weaveLeft)weaveLeft.setAttribute('d',classic?'':left.getAttribute('d'));
- if(weaveRight)weaveRight.setAttribute('d',classic?'':right.getAttribute('d'));
  if(!classic){
    stage.style.setProperty('--yaw',depth.yaw.toFixed(2)+'deg');
    stage.style.setProperty('--material-roll',depth.roll.toFixed(2)+'deg');
@@ -73,6 +66,23 @@ function render(){
    stage.style.setProperty('--specular',Math.round(clamp(50+depth.yaw*1.15,18,82))+'%');
    stage.style.setProperty('--specular-strength',(Math.min(.44,.16+Math.abs(depth.yaw)*.011+Math.abs(depth.pitch)*.004)).toFixed(3));
  }
+ if(!state.center||!visible())return;
+ const screenToSvg=svg.getScreenCTM()?.inverse();
+ if(!screenToSvg)return;
+ // Measure the real ring after moving it, including the resting cant and swing.
+ const curves=[...attachments].map((attachment,index)=>{
+   const {left,top}=attachment.getBoundingClientRect();
+   const point=new DOMPoint(left,top).matrixTransform(screenToSvg);
+   return strapCurve(index===0?-1:1,point);
+ });
+ const [leftCurve,rightCurve]=curves;
+ const lp=strapPath(leftCurve),rp=strapPath(rightCurve);
+ left.setAttribute('d',classic?lp:ribbonOutline(leftCurve,-1));
+ right.setAttribute('d',classic?rp:ribbonOutline(rightCurve,1));
+ if(stitchLeft)stitchLeft.setAttribute('d',lp);
+ if(stitchRight)stitchRight.setAttribute('d',rp);
+ if(weaveLeft)weaveLeft.setAttribute('d',classic?'':left.getAttribute('d'));
+ if(weaveRight)weaveRight.setAttribute('d',classic?'':right.getAttribute('d'));
 }
 function stop(){if(state.frame)cancelAnimationFrame(state.frame);state.frame=0;state.lastFrame=0;}
 function reset(){stop();state.drag=false;stage.classList.remove('dragging');state.x=state.px=state.center;state.y=state.py=state.restY;state.angle=state.quiet=0;depth.yaw=depth.pitch=depth.vyaw=depth.vpitch=depth.roll=depth.vroll=0;render();}
